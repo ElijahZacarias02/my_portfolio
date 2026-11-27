@@ -1,38 +1,55 @@
-# Portfolio
+# Elijah Zacarias — Portfolio
 
-This template should help get you started developing with Vue 3 in Vite.
+My personal portfolio site: a single-page site built with Vue 3 and Vite. It covers my background, skills, projects, work experience and education, and has a contact form.
 
-## Recommended IDE Setup
+**Live site:** https://elijahzacarias.netlify.app/
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Features
 
-## Recommended Browser Setup
+- Light and dark themes that follow the visitor's device setting, with a manual toggle that is remembered
+- Responsive layout with a mobile navigation menu
+- Scroll-reveal animations and section parallax, turned off when the visitor's device asks for reduced motion
+- Navigation that highlights the section currently on screen
+- Contact form that sends messages through [Formspree](https://formspree.io/)
+- Downloadable resume (PDF)
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd) 
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Tech stack
 
-## Customize configuration
+- [Vue 3](https://vuejs.org/) (Composition API, `<script setup>`)
+- [Vite](https://vite.dev/)
+- [Simple Icons](https://simpleicons.org/) for the tech-stack logos
+- Plain CSS with custom properties for theming
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Project structure
 
-## Project Setup
+```
+src/
+  App.vue                       Page layout, content data (projects, experience, skills) and behaviour
+  components/
+    SectionParallaxDecor.vue    Decorative parallax shapes behind sections
+  skillIconData.js              Maps skill names to icons and links
+  assets/
+    css/style.css               All site styles
+    img/                        Avatar and project screenshots
+    file/                       Resume PDF
+```
+
+Most content updates (new job, project or skill) are edits to the data arrays near the top of `src/App.vue`.
+
+## Getting started
+
+Requires Node.js `^20.19.0` or `>=22.12.0`.
 
 ```sh
 npm install
+npm run dev       # start the dev server with hot reload
+npm run build     # build for production into dist/
+npm run preview   # preview the production build locally
 ```
 
-### Compile and Hot-Reload for Development
+## Formatting
 
 ```sh
-npm run dev
-```
-
-### Compile and Minify for Production
-
-```sh
-npm run build
+npm run format        # format with Prettier
+npm run format:check  # check formatting without writing
 ```

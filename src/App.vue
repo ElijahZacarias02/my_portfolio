@@ -100,15 +100,27 @@ const skills = {
 
 const experience = [
   {
+    role: 'L3 Technical Support Engineer',
+    company: 'Xurpas Enterprise',
+    period: 'Sept 2026 — Present',
+    summaries: [
+      'Provide Level 3 technical support for production web applications primarily developed using PHP, investigating and resolving complex issues escalated from Level 1 and Level 2 support teams.',
+      'Collaborate with developers, QA engineers, and business stakeholders to investigate reported defects, validate implemented fixes, and ensure timely resolution of technical issues.',
+      'Document technical incidents, troubleshooting procedures, code modifications, and implemented solutions to improve knowledge sharing and streamline future issue resolution.',
+      'Maintain and enhance enterprise applications using PHP, Laravel, Vue.js, and MySQL, improving existing functionalities and supporting evolving business requirements.',
+      'Review and analyze BRS, FRS, FSD, and TSD documents while coordinating with technical leads, support teams, infrastructure, QA, and business stakeholders to ensure accurate implementation of system requirements.',
+    ],
+  },
+  {
     role: 'JavaScript Engineer',
     company: 'Aderize',
     period: 'April 2026 - July 2026',
     summaries: [
-      'Developed and delivered 5+ responsive Rich Media advertisements and interactive web interfaces using JavaScript, HTML, and CSS, ensuring high-quality, cross-browser compatible solutions.',
-      'Maintained and enhanced an existing codebase across 5+ advertising campaigns, improving application stability, performance, and long-term maintainability.',
-      'Diagnosed and resolved 5+ technical issues and bugs, minimizing disruptions and ensuring timely project delivery.',
+      'Developed and delivered responsive Rich Media advertisements and interactive web interfaces using JavaScript, HTML, and CSS, ensuring high-quality, cross-browser compatible solutions.',
+      'Maintained and enhanced an existing codebase across multiple advertising campaigns, improving application stability, performance, and long-term maintainability.',
+      'Diagnosed and resolved technical issues and bugs, minimizing disruptions and ensuring timely project delivery.',
       'Collaborated with designers, QA engineers, and project managers to successfully deliver 10+ client projects while meeting quality and deadline expectations.',
-      'Kept current with emerging web technologies and development best practices, applying modern techniques to improve code quality and user experience.',
+      'Translated creative designs and storyboards into interactive ad units, accurately matching brand guidelines, animation timing, and visual specifications.',
     ],
   },
   {
@@ -174,6 +186,8 @@ let onMotionPreferenceChange = null
 let onParallaxResize = null
 let onWindowLoad = null
 let onKeydown = null
+let colorSchemeQuery = null
+let onColorSchemeChange = null
 let loadingTimeout = null
 let parallaxElements = []
 let parallaxContentElements = []
@@ -270,7 +284,7 @@ const submitMessage = ref('')
 
 const aboutExpanded = ref(false)
 const aboutText =
-  '5+ years of experience delivering responsive, scalable, and user-friendly web applications across finance, HR, and gaming/entertainment sectors. Built and maintained client-facing systems supporting business-critical operations, with a focus on reliability, usability, and performance. Adept at full-stack development with a track record of translating business requirements into practical, production-ready digital solutions.'
+  '6+ years of experience delivering responsive, scalable, and user-friendly web applications across finance, HR, and gaming/entertainment sectors. Built and maintained client-facing systems supporting business-critical operations, with a focus on reliability, usability, and performance. Adept at full-stack development with a track record of translating business requirements into practical, production-ready digital solutions.'
 const ABOUT_PREVIEW_WORDS = 50
 const aboutWords = aboutText.split(/\s+/)
 const aboutPreview =
@@ -341,9 +355,24 @@ const downloadResume = () => {
   document.body.removeChild(link)
 }
 
-const applyTheme = (value) => {
+const getStoredTheme = () => {
+  try {
+    const stored = localStorage.getItem('theme')
+    return stored === 'light' || stored === 'dark' ? stored : null
+  } catch {
+    return null
+  }
+}
+
+const applyTheme = (value, persist = false) => {
   document.documentElement.setAttribute('data-theme', value)
-  localStorage.setItem('theme', value)
+  if (persist) {
+    try {
+      localStorage.setItem('theme', value)
+    } catch {
+      // Storage unavailable (e.g. private mode); theme still applies for this visit.
+    }
+  }
   document
     .querySelector('meta[name="theme-color"]')
     ?.setAttribute('content', value === 'dark' ? '#0f172a' : '#ffffff')
@@ -385,7 +414,7 @@ const toggleMobileNav = () => {
 
 const toggleTheme = () => {
   theme.value = theme.value === 'light' ? 'dark' : 'light'
-  applyTheme(theme.value)
+  applyTheme(theme.value, true)
 }
 
 const toggleProjects = () => {
@@ -397,13 +426,17 @@ const toggleProjects = () => {
 }
 
 onMounted(() => {
-  const stored = localStorage.getItem('theme')
-  if (stored === 'light' || stored === 'dark') {
-    theme.value = stored
-  } else {
-    theme.value = 'light'
-  }
+  colorSchemeQuery = window.matchMedia('(prefers-color-scheme: dark)')
+  theme.value = getStoredTheme() ?? (colorSchemeQuery.matches ? 'dark' : 'light')
   applyTheme(theme.value)
+
+  // Follow live OS theme changes until the visitor picks a theme themselves.
+  onColorSchemeChange = (event) => {
+    if (getStoredTheme()) return
+    theme.value = event.matches ? 'dark' : 'light'
+    applyTheme(theme.value)
+  }
+  colorSchemeQuery.addEventListener('change', onColorSchemeChange)
 
   document.body.style.overflow = 'hidden'
 
@@ -545,6 +578,9 @@ onBeforeUnmount(() => {
   }
   if (onKeydown) {
     document.removeEventListener('keydown', onKeydown)
+  }
+  if (colorSchemeQuery && onColorSchemeChange) {
+    colorSchemeQuery.removeEventListener('change', onColorSchemeChange)
   }
   document.body.style.overflow = ''
   if (motionMediaQuery && onMotionPreferenceChange) {
